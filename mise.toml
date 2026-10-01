@@ -1,0 +1,11 @@
+[tools]
+rust = "stable"
+python = "3.12"
+
+[tasks.dev]
+description = "Run the local decisions web app"
+run = "cargo run"
+
+[tasks.finetune]
+description = "Run a small CPU fine-tune on LocalLLaMA/typed-decisions"
+run = "cargo check && .venv/bin/python -m pip install datasets && .venv/bin/python python/finetune.py"
