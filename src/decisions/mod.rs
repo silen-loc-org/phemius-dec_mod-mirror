@@ -14,14 +14,6 @@ pub(crate) struct DecisionRequest {
     pub(crate) options: Vec<String>,
 }
 
-#[derive(Debug, Deserialize)]
-pub(crate) struct DecisionForm {
-    pub(crate) input: String,
-    pub(crate) decision: String,
-    #[serde(default)]
-    pub(crate) options: String,
-}
-
 fn default_decision() -> String {
     "support_route".to_owned()
 }

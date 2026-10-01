@@ -142,6 +142,10 @@ fn bundle_is_installed(directory: &Path, worker_name: &str) -> bool {
 }
 
 fn cache_dir() -> PathBuf {
+    if let Some(directory) = env::var_os("LAYA_CACHE_DIR").filter(|path| !path.is_empty()) {
+        return PathBuf::from(directory);
+    }
+
     if cfg!(windows) {
         env::var_os("LOCALAPPDATA")
             .map(PathBuf::from)

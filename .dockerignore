@@ -1,0 +1,10 @@
+.git
+.github
+.venv
+.models
+target
+dist
+build
+__pycache__
+**/__pycache__
+*.py[cod]
