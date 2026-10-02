@@ -1,6 +1,6 @@
-/target/
-/.venv/
-/.models/
-/dist/
-/build/
-__pycache__/
+.git
+.github
+target
+dist
+build
+/storage/

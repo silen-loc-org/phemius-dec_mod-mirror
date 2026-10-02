@@ -1,12 +1,23 @@
 [package]
 name = "local-decisions"
-version = "0.1.0"
+version = "0.2.3"
 edition = "2024"
-build = "build.rs"
 
 [dependencies]
 actix-web = "4"
-flate2 = "1"
+candle-core = "0.11"
+candle-nn = "0.11"
+env_logger = { version = "0.11", default-features = false, features = ["humantime"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+log = "0.4"
+regex = "1"
+reqwest = { version = "0.13", default-features = false, features = ["stream", "rustls", "http2", "charset"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-tar = "0.4"
+serde_json = { version = "1", features = ["preserve_order"] }
+tokenizers = { version = "0.23", default-features = false, features = ["onig"] }
+tokio = { version = "1.53.1", features = ["fs", "io-util", "rt", "macros"] }
+unpdf = { version = "0.23", default-features = false, features = ["fast-parse", "refine"] }
+
+[lints.clippy]
+all = { level = "warn", priority = -2 }
+pedantic = { level = "warn", priority = -1 }

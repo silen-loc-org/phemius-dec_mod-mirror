@@ -1,11 +1,19 @@
+[env]
+PORT = "8080"
+# Model weights live next to the checkout so `mise run dev` never writes to /storage.
+STORAGE_DIR = "./storage"
+
 [tools]
 rust = "stable"
-python = "3.12"
 
 [tasks.dev]
 description = "Run the local decisions web app"
 run = "cargo run"
 
-[tasks.finetune]
-description = "Run a small CPU fine-tune on LocalLLaMA/typed-decisions"
-run = "cargo check && .venv/bin/python -m pip install datasets && .venv/bin/python python/finetune.py"
+[tasks.release]
+description = "Build the optimised binary"
+run = "cargo build --release"
+
+[tasks.verify]
+description = "Format, lint and test"
+run = ["cargo fmt --check", "cargo clippy --all-targets -- -D warnings", "cargo test"]

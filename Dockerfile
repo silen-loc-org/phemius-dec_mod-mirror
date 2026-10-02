@@ -2,47 +2,53 @@
 
 FROM rust:slim-bookworm AS builder
 
-LABEL remote="phemius/dec_mod"
+LABEL remote="silenloc/dec_mod"
 
 WORKDIR /app
 
-# The build script provisions Python, freezes the Laya worker, downloads the
-# model, and embeds both into the executable.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates \
+    && apt-get install -y --no-install-recommends build-essential cmake clang cmake mold pkg-config libssl-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Keep model provisioning in its own Docker layer, before application sources.
-# Docker can reuse this layer across code changes, avoiding another multi-GB
-# download as long as the builder retains its layer cache.
-COPY build.rs ./build.rs
-COPY python/provision_laya.py ./python/provision_laya.py
-RUN python3 -m venv /app/.venv \
-    && LAYA_VERSION=0.3.22 \
-       TORCH_VERSION=2.7.1 \
-       TRANSFORMERS_VERSION=4.57.1 \
-       SAFETENSORS_VERSION=0.6.2 \
-       HUB_VERSION=0.36.0 \
-       NUMPY_VERSION=2.2.6 \
-       LAYA_MODEL_REVISION=55cf4c4ebb4ebe31b2550e8bdf3bd21b99753851 \
-       /app/.venv/bin/python python/provision_laya.py /app/.models/laya
+ENV RUSTFLAGS="-C link-arg=-fuse-ld=mold" \
+    CARGO_INCREMENTAL=0 \
+    CARGO_NET_RETRY=10 \
+    CARGO_TERM_COLOR=always
 
-COPY . .
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
+COPY tests ./tests
 
-RUN cargo build --release
+RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,target=/app/target,sharing=locked \
+    cargo build --release \
+    && cp target/release/local-decisions /usr/local/bin/local-decisions
 
-FROM debian:bookworm-slim
+FROM debian:bookworm-slim AS runtime
 
 WORKDIR /app
 
-# PyTorch's CPU runtime in the embedded worker depends on OpenMP.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates libgomp1 \
-    && rm -rf /var/lib/apt/lists/*
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system decisions \
+    && useradd --system --gid decisions --home-dir /app --no-create-home decisions \
+    && mkdir -p /storage \
+    && chown decisions:decisions /storage
 
-COPY --from=builder /app/target/release/local-decisions /app/local-decisions
+COPY --from=builder --chown=decisions:decisions /usr/local/bin/local-decisions /app/local-decisions
 
-ENV PORT=8080
+USER decisions
+
+# The checkpoint is never baked into the image: the binary downloads it into
+# STORAGE_DIR on first start and reuses it on every later start.
+ENV PORT=8080 \
+    STORAGE_DIR=/storage \
+    MODEL_REPO=fastino/GLiNER2.5-Decide \
+    RUST_LOG=info
+
+VOLUME ["/storage"]
+
 EXPOSE 8080
 
-ENTRYPOINT ["./local-decisions"]
+ENTRYPOINT ["/app/local-decisions"]
