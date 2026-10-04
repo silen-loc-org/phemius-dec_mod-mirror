@@ -103,6 +103,23 @@ impl Engine {
         })
     }
 
+    /// An engine that answers nothing, for tests that never reach inference.
+    ///
+    /// The HTTP auth tests build an `AppState` without a checkpoint: their
+    /// requests are rejected by the key check or the JSON extractor before
+    /// the model is touched, so every field can hold an empty placeholder.
+    #[cfg(test)]
+    pub(crate) fn for_tests() -> Self {
+        Self {
+            tokenizer: Tokenizer::empty(),
+            splitter: WordSplitter::empty(),
+            encoder: Encoder::empty(),
+            head: ClassifierHead::empty(),
+            span: SpanHead::empty(),
+            max_width: 0,
+        }
+    }
+
     /// Classify `text` against every head, mirroring `model.classify_text`.
     ///
     /// # Errors

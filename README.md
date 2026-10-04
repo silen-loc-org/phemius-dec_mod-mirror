@@ -19,7 +19,8 @@ mise run dev
 
 The server listens on `0.0.0.0:8080` by default. On first start it downloads the checkpoint
 (~1.9 GB) into `./storage/fastino/GLiNER2.5-Decide` and reuses it afterwards; `storage/` is
-git-ignored. Nothing is downloaded at build time and the Docker image ships no weights.
+git-ignored. Nothing is downloaded at build time and the Docker image ships no weights. Open
+`http://127.0.0.1:8080/` for the playground.
 
 ```sh
 curl -s http://127.0.0.1:8080/v1/classify_text \
@@ -57,6 +58,7 @@ labels or an object with `labels` plus the options `gliner2` supports.
 
 | Method | Path | Python equivalent |
 | --- | --- | --- |
+| `GET` | `/` | — (the playground page) |
 | `GET` | `/health` | — |
 | `POST` | `/v1/classify_text` | `model.classify_text(text, tasks, ...)` |
 | `POST` | `/v1/batch_classify_text` | `model.batch_classify_text(texts, tasks, ...)` |
@@ -64,6 +66,30 @@ labels or an object with `labels` plus the options `gliner2` supports.
 
 `GET /health` is public and never touches the model. The three `POST` routes all require a text
 and return JSON.
+
+### Playground
+
+`GET /` serves a small HTML playground: one tab per `POST` route, each with a prepared, editable
+example straight from this README — send it and read the JSON back. No assets are loaded from the
+network; the page is rendered from memory at startup.
+
+### API key
+
+Set `API_KEY` and the three `POST /v1` routes demand it in the `X-Api-Key` header
+(`Authorization: Bearer` works too) and answer `401` otherwise:
+
+```sh
+API_KEY=local-secret mise run dev
+
+curl -s http://127.0.0.1:8080/v1/classify_text \
+  -H 'X-Api-Key: local-secret' \
+  -H 'content-type: application/json' \
+  -d '{ "text": "Your mailbox is almost full. Click here in the next hour or we will delete every message.", "tasks": { "label": ["spam", "ham"] } }'
+```
+
+The playground page has the key injected when it is rendered, so it authenticates without any
+configuration in the browser. `/health` stays public either way. Without `API_KEY` the service is
+open, which is the default local mode — the comparison is constant-time and keys are never logged.
 
 ### `POST /v1/classify_text`
 
@@ -193,6 +219,7 @@ Invalid bodies are answered with `400` and a message, never with a guess:
 | `MODEL_REPO` | `fastino/GLiNER2.5-Decide` | Hub repository the checkpoint comes from. |
 | `MODEL_DIR` | `$STORAGE_DIR/$MODEL_REPO` | Exact directory the checkpoint is read from. |
 | `HF_ENDPOINT` | `https://huggingface.co` | Hub endpoint, overridable for mirrors. |
+| `API_KEY` | unset | Key the `POST /v1` routes require in `X-Api-Key` (or `Authorization: Bearer`); the playground embeds it. |
 | `HF_TOKEN` | unset | Sent as a bearer token, for gated repositories. |
 | `RUST_LOG` | `info` | Log filter. |
 
@@ -217,7 +244,8 @@ survive container replacement.
 | `src/engine/tokenizer.rs` | Word splitter and the checkpoint tokenizer. |
 | `src/engine/download.rs` | Download-on-start provisioning. |
 | `src/decisions/mod.rs` | Request validation and response shaping. |
-| `src/server/mod.rs` | Routes. |
+| `src/server/mod.rs` | Routes and the API key check. |
+| `src/server/playground.rs` | The HTML page served at `/`. |
 
 ## Tests
 

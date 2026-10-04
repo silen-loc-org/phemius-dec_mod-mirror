@@ -33,6 +33,14 @@ impl WordSplitter {
         Ok(Self { pattern })
     }
 
+    /// A splitter that matches nothing, for tests that never split text.
+    #[cfg(test)]
+    pub(crate) fn empty() -> Self {
+        Self {
+            pattern: Regex::new(r"$^").expect("an empty pattern"),
+        }
+    }
+
     /// Split `text` into words, lower-casing each one and recording its offsets.
     ///
     /// Only the token text matters for classification; the offsets are kept so
@@ -62,6 +70,20 @@ impl Tokenizer {
             inner,
             cache: Mutex::new(HashMap::new()),
         })
+    }
+
+    /// A tokenizer that encodes nothing, for tests that never tokenize.
+    #[cfg(test)]
+    pub(crate) fn empty() -> Self {
+        let inner = tokenizers::Tokenizer::new(
+            tokenizers::models::wordlevel::WordLevel::builder()
+                .build()
+                .expect("an empty model"),
+        );
+        Self {
+            inner,
+            cache: Mutex::new(HashMap::new()),
+        }
     }
 
     /// Encode a single word or schema token, without `[CLS]`/`[SEP]`.

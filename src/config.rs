@@ -25,6 +25,8 @@ pub struct Config {
     pub model_dir: PathBuf,
     /// Hub endpoint, overridable for mirrors.
     pub hf_endpoint: String,
+    /// Key the `/v1` routes require from `API_KEY`; the `/` playground embeds it.
+    pub api_key: Option<String>,
     /// Optional Hub token for gated repositories.
     pub hf_token: Option<String>,
 }
@@ -57,6 +59,10 @@ impl Config {
             hf_endpoint: var_or("HF_ENDPOINT", DEFAULT_HF_ENDPOINT)
                 .trim_end_matches('/')
                 .to_owned(),
+            api_key: env::var("API_KEY")
+                .ok()
+                .map(|value| value.trim().to_owned())
+                .filter(|key| !key.is_empty()),
             hf_token: env::var("HF_TOKEN").ok().filter(|token| !token.is_empty()),
         })
     }

@@ -94,6 +94,50 @@ impl SpanMarker {
         })
     }
 
+    /// A marker of empty weights, for tests that never run it.
+    #[cfg(test)]
+    fn empty() -> Self {
+        Self {
+            start: Projection {
+                first: Linear::new(
+                    Tensor::zeros(0, candle_core::DType::F32, &candle_core::Device::Cpu)
+                        .expect("empty"),
+                    None,
+                ),
+                second: Linear::new(
+                    Tensor::zeros(0, candle_core::DType::F32, &candle_core::Device::Cpu)
+                        .expect("empty"),
+                    None,
+                ),
+            },
+            end: Projection {
+                first: Linear::new(
+                    Tensor::zeros(0, candle_core::DType::F32, &candle_core::Device::Cpu)
+                        .expect("empty"),
+                    None,
+                ),
+                second: Linear::new(
+                    Tensor::zeros(0, candle_core::DType::F32, &candle_core::Device::Cpu)
+                        .expect("empty"),
+                    None,
+                ),
+            },
+            out: Projection {
+                first: Linear::new(
+                    Tensor::zeros(0, candle_core::DType::F32, &candle_core::Device::Cpu)
+                        .expect("empty"),
+                    None,
+                ),
+                second: Linear::new(
+                    Tensor::zeros(0, candle_core::DType::F32, &candle_core::Device::Cpu)
+                        .expect("empty"),
+                    None,
+                ),
+            },
+            max_width: 0,
+        }
+    }
+
     /// Span representations for every `(start, width)` pair: `(text, width, hidden)`.
     fn forward(&self, token_states: &Tensor) -> CandleResult<Tensor> {
         let text_len = token_states.dim(0)?;
@@ -149,6 +193,36 @@ impl CountEmbed {
             projector: Projection { first, second },
             max_count: 20,
         })
+    }
+
+    /// An embedding of empty weights, for tests that never run it.
+    #[cfg(test)]
+    fn empty() -> Self {
+        Self {
+            pos_embedding: Tensor::zeros(0, candle_core::DType::F32, &candle_core::Device::Cpu)
+                .expect("an empty tensor"),
+            gru_input: Tensor::zeros(0, candle_core::DType::F32, &candle_core::Device::Cpu)
+                .expect("an empty tensor"),
+            gru_hidden: Tensor::zeros(0, candle_core::DType::F32, &candle_core::Device::Cpu)
+                .expect("an empty tensor"),
+            bias_input: Tensor::zeros(0, candle_core::DType::F32, &candle_core::Device::Cpu)
+                .expect("an empty tensor"),
+            bias_hidden: Tensor::zeros(0, candle_core::DType::F32, &candle_core::Device::Cpu)
+                .expect("an empty tensor"),
+            projector: Projection {
+                first: Linear::new(
+                    Tensor::zeros(0, candle_core::DType::F32, &candle_core::Device::Cpu)
+                        .expect("empty"),
+                    None,
+                ),
+                second: Linear::new(
+                    Tensor::zeros(0, candle_core::DType::F32, &candle_core::Device::Cpu)
+                        .expect("empty"),
+                    None,
+                ),
+            },
+            max_count: 0,
+        }
     }
 
     /// `(count, fields, hidden)` queries, seeded by `CountLSTM`'s GRU.
@@ -222,6 +296,27 @@ impl SpanHead {
             embed: CountEmbed::load(vb, hidden)?,
             marker: SpanMarker::load(vb, hidden, max_width)?,
         })
+    }
+
+    /// A head of empty weights, for tests that never run it.
+    #[cfg(test)]
+    pub(crate) fn empty() -> Self {
+        Self {
+            count: Projection {
+                first: Linear::new(
+                    Tensor::zeros(0, candle_core::DType::F32, &candle_core::Device::Cpu)
+                        .expect("empty"),
+                    None,
+                ),
+                second: Linear::new(
+                    Tensor::zeros(0, candle_core::DType::F32, &candle_core::Device::Cpu)
+                        .expect("empty"),
+                    None,
+                ),
+            },
+            embed: CountEmbed::empty(),
+            marker: SpanMarker::empty(),
+        }
     }
 
     /// Number of instances the model expects in this text.

@@ -177,7 +177,7 @@ async fn extract_over_http_returns_json() {
     let app = actix_web::test::init_service(
         actix_web::App::new()
             .app_data(actix_web::web::Data::from(state.clone()))
-            .configure(server::configure),
+            .configure(|config| server::configure(config, None)),
     )
     .await;
 

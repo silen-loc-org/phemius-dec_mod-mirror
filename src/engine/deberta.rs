@@ -126,6 +126,21 @@ impl ClassifierHead {
             .flatten_all()?
             .to_vec1::<f32>()
     }
+
+    /// A head of empty weights, for tests that never run it.
+    #[cfg(test)]
+    pub(crate) fn empty() -> Self {
+        Self {
+            first: Linear::new(
+                Tensor::zeros(0, DType::F32, &Device::Cpu).expect("empty"),
+                None,
+            ),
+            second: Linear::new(
+                Tensor::zeros(0, DType::F32, &Device::Cpu).expect("empty"),
+                None,
+            ),
+        }
+    }
 }
 
 /// The DeBERTa-v3 encoder.
@@ -331,6 +346,49 @@ impl Encoder {
             state = self.layer_forward(layer, &state, &rel, &positions)?;
         }
         Ok(state)
+    }
+
+    /// An encoder of empty weights, for tests that never run it.
+    #[cfg(test)]
+    pub(crate) fn empty() -> Self {
+        let device = Device::Cpu;
+        let config = EncoderConfig {
+            vocab_size: 0,
+            hidden_size: 0,
+            num_hidden_layers: 0,
+            num_attention_heads: 1,
+            intermediate_size: 0,
+            hidden_act: "gelu".to_owned(),
+            layer_norm_eps: 1e-7,
+            max_position_embeddings: 0,
+            relative_attention: true,
+            share_att_key: true,
+            position_buckets: 256,
+            max_relative_positions: -1,
+            pos_att_type: ["c2p".to_owned(), "p2c".to_owned()].to_vec(),
+            norm_rel_ebd: None,
+            position_biased_input: false,
+            type_vocab_size: 0,
+            embedding_size: None,
+        };
+        let tensor = Tensor::zeros((0, 0), DType::F32, &device).expect("an empty tensor");
+        Self {
+            scale: 1.0,
+            att_span: 0,
+            config,
+            heads: 0,
+            head_size: 0,
+            word_embeddings: tensor.clone(),
+            embeddings_norm: LayerNorm::new(
+                Tensor::zeros(0, DType::F32, &device).expect("an empty vector"),
+                tensor.clone(),
+                1e-7,
+            ),
+            rel_embeddings: tensor,
+            rel_norm: None,
+            layers: Vec::new(),
+            device,
+        }
     }
 
     fn layer_forward(

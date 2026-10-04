@@ -6,9 +6,13 @@ STORAGE_DIR = "./storage"
 [tools]
 rust = "stable"
 
-[tasks.dev]
+[tasks.run]
 description = "Run the local decisions web app"
 run = "cargo run"
+
+[tasks.serve]
+description = "Build the optimised binary and serve it (fast inference)"
+run = ["cargo build --release", "./target/release/local-decisions"]
 
 [tasks.release]
 description = "Build the optimised binary"
