@@ -70,8 +70,10 @@ and return JSON.
 ### Playground
 
 `GET /` serves a small HTML playground: one tab per `POST` route, each with a prepared, editable
-example straight from this README — send it and read the JSON back. No assets are loaded from the
-network; the page is rendered from memory at startup.
+example straight from this README — send it and read the JSON back. Every tab also offers a
+**bad example (inverted)**: the same sentences flipped into their negative counterpart, so the
+other reading is one click away. No assets are loaded from the network; the page is rendered
+from memory at startup.
 
 ### API key
 
